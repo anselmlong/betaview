@@ -3,8 +3,12 @@
 import { useState } from 'react'
 import { TrendingUp, Target, Timer, Mountain } from 'lucide-react'
 import VideoUpload from '@/components/VideoUpload'
+import RetiredNotice from '@/components/RetiredNotice'
 import AnalysisResults from '@/components/AnalysisResults'
 import ProcessingStatus from '@/components/ProcessingStatus'
+
+// The analysis API was switched off in Nov 2026. Set to false to bring uploads back.
+const RETIRED = true
 
 type AppState = 'upload' | 'processing' | 'results'
 
@@ -68,7 +72,11 @@ export default function Home() {
           {state === 'upload' && (
             <>
               <div className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                <VideoUpload onUploadComplete={handleUploadComplete} initialError={processingError} />
+                {RETIRED ? (
+                  <RetiredNotice />
+                ) : (
+                  <VideoUpload onUploadComplete={handleUploadComplete} initialError={processingError} />
+                )}
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-slide-up" 
@@ -96,7 +104,8 @@ export default function Home() {
                 />
               </div>
 
-              <div className="flex items-center gap-4 pt-8 opacity-60 animate-slide-up" 
+              {!RETIRED && (
+                <div className="flex items-center gap-4 pt-8 opacity-60 animate-slide-up" 
                    style={{ animationDelay: '0.8s' }}>
                 <Mountain aria-hidden="true" className="w-4 h-4" />
                 <div className="h-px flex-1 bg-current opacity-20" />
@@ -105,6 +114,7 @@ export default function Home() {
                 </p>
                 <div className="h-px flex-1 bg-current opacity-20" />
               </div>
+              )}
             </>
           )}
 
@@ -128,9 +138,11 @@ export default function Home() {
         </div>
 
         <footer className="mt-16 sm:mt-24 pt-8 border-t border-chalk/10 text-center">
-          <p className="text-xs tracking-wider uppercase mb-1 opacity-70">
-            Video Auto-Deletion After 24 Hours
-          </p>
+          {!RETIRED && (
+            <p className="text-xs tracking-wider uppercase mb-1 opacity-70">
+              Video Auto-Deletion After 24 Hours
+            </p>
+          )}
           <p className="text-[10px] tracking-widest opacity-60">
             POSE ESTIMATION × MEDIAPIPE × HEURISTIC ANALYSIS
           </p>
